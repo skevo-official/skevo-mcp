@@ -1,6 +1,6 @@
 {
   "name": "skevo-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Official stdio-to-HTTP OAuth bridge and client configs for Skevo Remote MCP",
   "type": "module",
   "license": "MIT",

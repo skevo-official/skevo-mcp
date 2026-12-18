@@ -114,9 +114,12 @@ async function discoverOAuth() {
     throw new Error("Skevo's protected-resource metadata did not advertise an authorization server.");
   }
   const issuer = new URL(requireHttpsEndpoint(authorizationServer, "authorization server"));
+  const issuerPath = issuer.pathname.replace(/\/+$/, "");
+  const issuerWithoutTrailingSlash = `${issuer.origin}${issuerPath}`;
   const metadataUrls = [
-    new URL("/.well-known/oauth-authorization-server", issuer).href,
-    new URL("/.well-known/openid-configuration", issuer).href,
+    `${issuerWithoutTrailingSlash}/.well-known/openid-configuration`,
+    `${issuerWithoutTrailingSlash}/.well-known/oauth-authorization-server`,
+    `${issuer.origin}/.well-known/oauth-authorization-server${issuerPath}`,
   ];
   let metadata;
   let lastError;
