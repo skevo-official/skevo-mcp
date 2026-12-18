@@ -32,6 +32,30 @@ jobs:
           VERSION="$(node -p "require('./package.json').version")"
           if npm view "skevo-mcp@${VERSION}" version >/dev/null 2>&1; then
             echo "skevo-mcp@${VERSION} is already published; skipping duplicate trigger."
-          else
-            npm publish --access public --provenance
+            exit 0
           fi
+
+          set +e
+          npm publish --access public --provenance 2>&1 | tee "$RUNNER_TEMP/npm-publish.log"
+          PUBLISH_STATUS=${PIPESTATUS[0]}
+          set -e
+
+          if [ "$PUBLISH_STATUS" -eq 0 ]; then
+            exit 0
+          fi
+
+          if ! grep -Fq "Cannot publish over previously staged version" "$RUNNER_TEMP/npm-publish.log"; then
+            exit "$PUBLISH_STATUS"
+          fi
+
+          echo "npm has already staged skevo-mcp@${VERSION}; waiting for registry visibility."
+          for attempt in $(seq 1 24); do
+            if npm view "skevo-mcp@${VERSION}" version >/dev/null 2>&1; then
+              echo "skevo-mcp@${VERSION} is now available on npm."
+              exit 0
+            fi
+            sleep 10
+          done
+
+          echo "npm still has not exposed skevo-mcp@${VERSION}; check the package on npm before retrying." >&2
+          exit "$PUBLISH_STATUS"
