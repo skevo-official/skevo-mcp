@@ -148,17 +148,21 @@ async function discoverOAuth() {
 function openBrowser(url) {
   let command;
   let args;
+  let child;
   if (process.platform === "win32") {
-    command = "cmd.exe";
-    args = ["/d", "/s", "/c", `start "" "${url.replaceAll('"', "%22")}"`];
+    child = spawn("rundll32", ["url.dll,FileProtocolHandler", url], {
+      stdio: "ignore",
+      detached: true,
+    });
   } else if (process.platform === "darwin") {
     command = "open";
     args = [url];
+    child = spawn(command, args, { stdio: "ignore", detached: true, windowsHide: true });
   } else {
     command = "xdg-open";
     args = [url];
+    child = spawn(command, args, { stdio: "ignore", detached: true, windowsHide: true });
   }
-  const child = spawn(command, args, { stdio: "ignore", detached: true, windowsHide: true });
   child.once("error", (error) => log(`Could not open a browser automatically: ${error.message}`));
   child.unref();
 }
@@ -316,6 +320,7 @@ async function performLogin() {
     }
     log("Opening your browser to sign in to Skevo...");
     openBrowser(authorizationUrl.href);
+    log(`If the browser did not open automatically, open this URL:\n${authorizationUrl.href}`);
     const code = await listener.result;
     const token = await tokenRequest(metadata.token_endpoint, {
       grant_type: "authorization_code",
