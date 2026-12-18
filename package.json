@@ -1,0 +1,36 @@
+{
+  "name": "skevo-mcp",
+  "version": "1.0.0",
+  "description": "Official stdio-to-HTTP OAuth bridge and client configs for Skevo Remote MCP",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "skevo-mcp": "./bin/skevo-mcp.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/skevo-official/skevo-mcp.git"
+  },
+  "homepage": "https://www.skevo.in/skevo-mcp",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "skevo",
+    "architecture",
+    "er-diagram",
+    "figma",
+    "chatgpt",
+    "claude",
+    "cursor"
+  ],
+  "files": [
+    "bin/",
+    "examples/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ]
+}
