@@ -1,0 +1,7 @@
+[mcp_servers.skevo]
+url = "https://www.skevo.in/api/mcp"
+
+# Or via local stdio bridge:
+# [mcp_servers.skevo]
+# command = "npx"
+# args = ["-y", "skevo-mcp"]

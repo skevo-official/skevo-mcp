@@ -9,20 +9,27 @@ The official, zero-runtime-dependency stdio-to-HTTP bridge and client configurat
 
 ## Direct Remote MCP (no install needed)
 
-Use the remote URL `https://www.skevo.in/api/mcp` in clients that support Streamable HTTP and OAuth:
+Use `https://www.skevo.in/api/mcp` in clients that support remote Streamable HTTP and OAuth. Copy the linked file into the indicated location or use it as a template:
 
-- **ChatGPT:** Open [ChatGPT](https://chatgpt.com), add a custom connector, and use the remote MCP URL.
-- **Claude.ai:** Open [Connectors](https://claude.ai/settings/connectors), add the remote MCP URL, choose **OAuth** and **Automatic registration (DCR)**, and leave **Sign in when needed** on.
-- **Claude Code:** `claude mcp add --transport http skevo https://www.skevo.in/api/mcp`
-- **Cursor:** Add a remote MCP server with the URL above; see [`examples/cursor-mcp.json`](examples/cursor-mcp.json).
-- **Antigravity:** Add a remote MCP server using the URL above in MCP settings.
-- **VS Code:** Add the remote endpoint to your MCP server configuration; see [`examples/vscode-mcp.json`](examples/vscode-mcp.json).
-- **Gemini CLI:** Configure the remote MCP server URL in the MCP server settings.
-- **Perplexity:** Add a custom remote MCP connector with the URL above.
-- **Replit AI:** Add a remote MCP server using the URL above in integrations.
-- **OpenAI Codex:** Add the remote MCP server using its HTTP transport and the URL above.
+| Client | Example configuration | Install location / notes |
+| --- | --- | --- |
+| Antigravity IDE | [`examples/antigravity-mcp.json`](examples/antigravity-mcp.json) | MCP settings; remote `serverUrl` |
+| Cursor | [`examples/cursor-mcp.json`](examples/cursor-mcp.json) | `.cursor/mcp.json` |
+| VS Code / GitHub Copilot | [`examples/vscode-mcp.json`](examples/vscode-mcp.json) | `.vscode/mcp.json` |
+| Claude Code | [`examples/claude-code-mcp.json`](examples/claude-code-mcp.json) | Project-level `.mcp.json`; alternatively run `claude mcp add --transport http skevo https://www.skevo.in/api/mcp` |
+| Windsurf | [`examples/windsurf-mcp.json`](examples/windsurf-mcp.json) | `~/.codeium/windsurf/mcp_config.json` |
+| Gemini CLI | [`examples/gemini-cli-settings.json`](examples/gemini-cli-settings.json) | `~/.gemini/settings.json` |
+| Cline / Roo Code | [`examples/cline-roo-mcp.json`](examples/cline-roo-mcp.json) | MCP settings for the VS Code extension |
+| OpenAI Codex | [`examples/codex-config.toml`](examples/codex-config.toml) | `~/.codex/config.toml` |
+| Claude Desktop | [`examples/claude-desktop-config.json`](examples/claude-desktop-config.json) | Uses the local stdio bridge; see below |
+| Zed Editor | [`examples/zed-settings.json`](examples/zed-settings.json) | Add the `context_servers` entry to `settings.json`; uses the local stdio bridge |
 
-The client handles OAuth sign-in when required. For clients without remote HTTP/OAuth support, use the local bridge below.
+### ChatGPT and Claude.ai web connectors
+
+- **ChatGPT:** Open [ChatGPT](https://chatgpt.com), add a custom connector, and enter `https://www.skevo.in/api/mcp` as the MCP server URL.
+- **Claude.ai:** Open [Connectors](https://claude.ai/settings/connectors), add `https://www.skevo.in/api/mcp`, choose **OAuth** and **Automatic registration (DCR)**, and keep **Sign in when needed** on.
+
+The client handles OAuth sign-in when required. For clients that need stdio, use the local bridge below.
 
 ## Local `npx` bridge
 
@@ -39,7 +46,7 @@ The bridge works with Claude Desktop and other stdio-only MCP clients. It uses N
 }
 ```
 
-For Claude Desktop, add this under `mcpServers` in its configuration file. A full example is in [`examples/claude-desktop-config.json`](examples/claude-desktop-config.json). Cursor and VS Code configurations covering both local and remote connections are in [`examples/`](examples/).
+For Claude Desktop, add this under `mcpServers` in its configuration file. A full example is in [`examples/claude-desktop-config.json`](examples/claude-desktop-config.json). The Codex example also includes the local stdio bridge as a commented fallback.
 
 On the first authenticated operation, the bridge discovers Skevo's OAuth endpoints, registers a public OAuth client, and opens your browser for sign-in. Credentials are stored in `~/.skevo-mcp/auth.json` with owner-only permissions.
 

@@ -1,11 +1,7 @@
 {
   "mcpServers": {
-    "skevo-remote": {
+    "skevo": {
       "url": "https://www.skevo.in/api/mcp"
-    },
-    "skevo-local": {
-      "command": "npx",
-      "args": ["-y", "skevo-mcp"]
     }
   }
 }

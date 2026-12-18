@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "skevo": {
+      "httpUrl": "https://www.skevo.in/api/mcp"
+    }
+  }
+}

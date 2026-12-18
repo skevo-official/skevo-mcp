@@ -1,0 +1,10 @@
+{
+  "context_servers": {
+    "skevo": {
+      "command": {
+        "path": "npx",
+        "args": ["-y", "skevo-mcp"]
+      }
+    }
+  }
+}

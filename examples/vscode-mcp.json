@@ -3,11 +3,6 @@
     "skevo": {
       "type": "http",
       "url": "https://www.skevo.in/api/mcp"
-    },
-    "skevo-local": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "skevo-mcp"]
     }
   }
 }

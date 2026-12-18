@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "skevo": {
+      "type": "streamableHttp",
+      "url": "https://www.skevo.in/api/mcp"
+    }
+  }
+}
