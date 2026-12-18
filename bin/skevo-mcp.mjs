@@ -203,7 +203,10 @@ async function startCallbackServer(expectedState) {
         .end("The authorization response did not contain a code.");
       return;
     }
-    response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
+    response.writeHead(200, {
+      "Content-Type": "text/html; charset=utf-8",
+      Connection: "close",
+    })
       .end("<!doctype html><title>Skevo connected</title><p>Skevo is connected. You can close this window.</p>");
     if (!settled) {
       settled = true;
@@ -238,6 +241,7 @@ async function startCallbackServer(expectedState) {
     close: () => {
       clearTimeout(timeout);
       server.close();
+      server.closeAllConnections?.();
     },
   };
 }
@@ -318,9 +322,8 @@ async function performLogin() {
     if (Array.isArray(scopes) && scopes.length > 0) {
       authorizationUrl.searchParams.set("scope", scopes.join(" "));
     }
-    log("Opening your browser to sign in to Skevo...");
+    log("Opening your browser to sign in to Skevo (https://www.skevo.in/)...");
     openBrowser(authorizationUrl.href);
-    log(`If the browser did not open automatically, open this URL:\n${authorizationUrl.href}`);
     const code = await listener.result;
     const token = await tokenRequest(metadata.token_endpoint, {
       grant_type: "authorization_code",
