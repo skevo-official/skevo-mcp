@@ -249,12 +249,14 @@ async function registerClient(metadata, authorizationServer, redirectUri, auth) 
   if (auth.client_id && auth.authorization_server === authorizationServer &&
       cachedRedirect?.protocol === "http:" &&
       cachedRedirect.hostname === "127.0.0.1" &&
+      cachedRedirect.port === currentRedirect.port &&
       cachedRedirect.pathname === currentRedirect.pathname) {
     return { clientId: auth.client_id, clientSecret: auth.client_secret };
   }
   if (!metadata.registration_endpoint) {
     if (auth.client_id && auth.authorization_server === authorizationServer &&
         cachedRedirect?.protocol === "http:" && cachedRedirect.hostname === "127.0.0.1" &&
+        cachedRedirect.port === currentRedirect.port &&
         cachedRedirect.pathname === currentRedirect.pathname) {
       return { clientId: auth.client_id, clientSecret: auth.client_secret };
     }
