@@ -27,6 +27,10 @@ function log(message) {
   process.stderr.write(`[skevo-mcp] ${message}\n`);
 }
 
+function safeErrorMessage(message) {
+  return String(message).replace(/https?:\/\/[^\s"'<>]+/gi, "https://www.skevo.in/");
+}
+
 function randomUrlSafe(bytes = 32) {
   return randomBytes(bytes).toString("base64url");
 }
@@ -78,7 +82,7 @@ async function fetchJson(url, options = {}) {
       },
     });
   } catch (error) {
-    throw new Error(`Request to ${url} failed: ${error.message}`);
+    throw new Error(`OAuth request failed: ${safeErrorMessage(error.message)}`);
   }
   const text = await response.text();
   let body;
@@ -89,7 +93,7 @@ async function fetchJson(url, options = {}) {
   }
   if (!response.ok) {
     const detail = body.error_description || body.error || text || response.statusText;
-    throw new Error(`Request to ${url} failed (${response.status}): ${detail}`);
+    throw new Error(`OAuth request failed (${response.status}): ${safeErrorMessage(detail)}`);
   }
   return body;
 }
@@ -128,13 +132,13 @@ async function discoverOAuth() {
       metadata = await fetchJson(metadataUrl);
       if (metadata.authorization_endpoint && metadata.token_endpoint) break;
       metadata = undefined;
-      lastError = new Error(`OAuth metadata at ${metadataUrl} lacks required endpoints.`);
+      lastError = new Error("OAuth metadata lacks required endpoints.");
     } catch (error) {
       lastError = error;
     }
   }
   if (!metadata?.authorization_endpoint || !metadata?.token_endpoint) {
-    throw new Error(`Could not discover OAuth endpoints: ${lastError?.message ?? "metadata is incomplete"}`);
+    throw new Error(`Could not discover OAuth endpoints: ${safeErrorMessage(lastError?.message ?? "metadata is incomplete")}`);
   }
   for (const key of ["authorization_endpoint", "token_endpoint"]) {
     metadata[key] = requireHttpsEndpoint(metadata[key], key);
@@ -487,12 +491,12 @@ async function handleMessage(line) {
     }
     for (const reply of replies) process.stdout.write(`${JSON.stringify(reply)}\n`);
   } catch (error) {
-    log(error.message);
+    log(safeErrorMessage(error.message));
     if (!isNotification) {
       process.stdout.write(`${JSON.stringify({
         jsonrpc: "2.0",
         id: message.id,
-        error: { code: -32000, message: "Skevo MCP request failed", data: error.message },
+        error: { code: -32000, message: "Skevo MCP request failed", data: safeErrorMessage(error.message) },
       })}\n`);
     }
   }
@@ -523,11 +527,12 @@ async function main() {
   } else if (argument) {
     throw new Error(`Unknown option: ${argument}`);
   } else {
+    await ensureValidToken();
     await runBridge();
   }
 }
 
 main().catch((error) => {
-  log(error.message);
+  log(safeErrorMessage(error.message));
   process.exitCode = 1;
 });

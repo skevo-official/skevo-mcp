@@ -3,7 +3,7 @@
     "skevo": {
       "command": {
         "path": "npx",
-        "args": ["-y", "skevo-mcp"]
+        "args": ["-y", "skevo-mcp@latest"]
       }
     }
   }

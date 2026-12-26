@@ -35,12 +35,14 @@ The client handles OAuth sign-in when required. For clients that need stdio, use
 
 The bridge works with Claude Desktop and other stdio-only MCP clients. It uses Node.js built-ins and requires Node.js 18 or newer.
 
+For a one-step CLI install, run `npm i skevo-mcp` (or `npm i -g skevo-mcp`). The installer opens Skevo Sign-In / Sign-Up in your browser when you are not signed in. You can also use `npx -y skevo-mcp@latest`; the first run automatically opens the OAuth sign-in flow and starts the bridge after sign-in. **No manual `--login` is required.** Install scripts can be disabled with `CI=true` or `SKEVO_NO_AUTO_OPEN=1`.
+
 ```json
 {
   "mcpServers": {
     "skevo": {
       "command": "npx",
-      "args": ["-y", "skevo-mcp"]
+      "args": ["-y", "skevo-mcp@latest"]
     }
   }
 }
@@ -48,15 +50,20 @@ The bridge works with Claude Desktop and other stdio-only MCP clients. It uses N
 
 For Claude Desktop, add this under `mcpServers` in its configuration file. A full example is in [`examples/claude-desktop-config.json`](examples/claude-desktop-config.json). The Codex example also includes the local stdio bridge as a commented fallback.
 
-On the first authenticated operation, the bridge discovers Skevo's OAuth endpoints, registers a public OAuth client, and opens your browser for sign-in. Credentials are stored in `~/.skevo-mcp/auth.json` with owner-only permissions.
+On startup, the bridge checks for a valid cached token, refreshes it when possible, and otherwise discovers Skevo's OAuth endpoints, registers a public OAuth client, and opens your browser for PKCE sign-in. Once sign-in completes, the MCP bridge starts immediately. Credentials are stored in `~/.skevo-mcp/auth.json` with owner-only permissions.
 
 ```sh
-npx -y skevo-mcp --login
+npx -y skevo-mcp@latest
+npx -y skevo-mcp --login  # optional explicit re-login
 npx -y skevo-mcp --status
 npx -y skevo-mcp --logout
 ```
 
 The bridge sends diagnostics to stderr and reserves stdout for newline-delimited JSON-RPC messages.
+
+### Available project tools
+
+The bridge forwards the live tools exposed by the Skevo server, including `review_project_code` for three-role security, bug/edge-case, code-quality, and performance reviews (scan a `filePath` or the full project), and `estimate_architecture_cost_and_capacity` for monthly infrastructure estimates plus Basic and Intermediate EAF COCOMO effort, timeline, team-size, and KLOC estimates. Use `discover_skevo_capabilities` and `execute_skevo_action` to discover and execute supported actions without reconnecting.
 
 ## Included agent skill
 

@@ -2,7 +2,7 @@
   "mcpServers": {
     "skevo": {
       "command": "npx",
-      "args": ["-y", "skevo-mcp"]
+      "args": ["-y", "skevo-mcp@latest"]
     }
   }
 }
