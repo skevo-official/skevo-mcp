@@ -35,7 +35,15 @@ The client handles OAuth sign-in when required. For clients that need stdio, use
 
 The bridge works with Claude Desktop and other stdio-only MCP clients. It uses Node.js built-ins and requires Node.js 18 or newer.
 
-For a one-step CLI install, run `npm i -g skevo-mcp@latest`. The installer runs the Skevo PKCE sign-in flow when you are not signed in and waits up to 90 seconds for completion. If sign-in is skipped or times out, the install still succeeds and login opens automatically on first run. You can also use `npx -y skevo-mcp@latest`; **no manual `--login` is required.** The install hook is skipped with `CI=true` or `SKEVO_SKIP_POSTINSTALL=1`.
+### One-step global install and sign-in
+
+```sh
+npm i -g skevo-mcp@latest --foreground-scripts
+```
+
+This installs `skevo-mcp` globally and runs its `postinstall` OAuth 2.1 PKCE flow in the foreground, showing live sign-in progress in your terminal while it automatically opens the browser. Sign in or create a Skevo account there. The flow waits up to 90 seconds; if you skip sign-in or it times out, installation still succeeds and login opens automatically the first time you start the bridge. The same install hook runs with `npm i -g skevo-mcp@latest`; `--foreground-scripts` makes its progress visible during installation. Set `CI=true` or `SKEVO_SKIP_POSTINSTALL=1` to skip the install-time login.
+
+You can also install locally with `npm i skevo-mcp` or start it on demand using `npx -y skevo-mcp@latest`.
 
 ```json
 {
@@ -53,11 +61,14 @@ For Claude Desktop, add this under `mcpServers` in its configuration file. A ful
 On startup, the bridge checks for a valid cached token, refreshes it when possible, and otherwise discovers Skevo's OAuth endpoints, registers a public OAuth client, and opens your browser for PKCE sign-in. Once sign-in completes, the MCP bridge starts immediately. Credentials are stored in `~/.skevo-mcp/auth.json` with owner-only permissions.
 
 ```sh
-npx -y skevo-mcp@latest
-npx -y skevo-mcp --login  # optional explicit re-login
+npx -y skevo-mcp@latest --login  # manually sign in again or refresh credentials
+npx -y skevo-mcp@latest          # start the stdio MCP server
+skevo-mcp                        # start the stdio MCP server after global install
 npx -y skevo-mcp --status
 npx -y skevo-mcp --logout
 ```
+
+Use the stdio MCP server command (`npx -y skevo-mcp@latest` or `skevo-mcp`) in client `mcp.json` configurations. Use `npx -y skevo-mcp@latest --login` only when you want to manually re-login or refresh credentials.
 
 The bridge sends diagnostics to stderr and reserves stdout for newline-delimited JSON-RPC messages.
 
