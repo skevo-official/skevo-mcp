@@ -1,9 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join } from "node:path";
 import { spawn } from "node:child_process";
-
-const LOGIN_URL = "https://www.skevo.in/login?redirect=/skevo-mcp";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 async function hasValidCredentials() {
   try {
@@ -20,39 +19,32 @@ async function hasValidCredentials() {
   }
 }
 
-function hasBrowserEnvironment() {
-  return process.platform !== "linux" || Boolean(process.env.DISPLAY || process.env.WAYLAND_DISPLAY);
+if (process.env.CI === "true" || process.env.SKEVO_SKIP_POSTINSTALL === "1") {
+  process.exit(0);
 }
 
-function openBrowser() {
-  let child;
-  if (process.platform === "win32") {
-    child = spawn("cmd", ["/c", "start", "", LOGIN_URL], {
-      stdio: "ignore",
-      detached: true,
-      windowsHide: true,
-    });
-  } else if (process.platform === "darwin") {
-    child = spawn("open", [LOGIN_URL], {
-      stdio: "ignore",
-      detached: true,
-    });
-  } else if (process.platform === "linux") {
-    child = spawn("xdg-open", [LOGIN_URL], {
-      stdio: "ignore",
-      detached: true,
-    });
-  }
-  child?.on("error", () => {});
-  child?.unref();
+if (await hasValidCredentials()) {
+  process.stderr.write("[skevo-mcp] Already signed in to Skevo.\n");
+  process.exit(0);
 }
 
-if (process.env.CI !== "true" && process.env.SKEVO_NO_AUTO_OPEN !== "1" &&
-    hasBrowserEnvironment() && await hasValidCredentials() === false) {
-  process.stderr.write("[skevo-mcp] Opening Skevo Sign-In / Sign-Up in your browser...\n");
-  try {
-    openBrowser();
-  } catch {
-    // Installation must not depend on browser availability.
-  }
-}
+const cliPath = fileURLToPath(new URL("../bin/skevo-mcp.mjs", import.meta.url));
+const child = spawn(process.execPath, [cliPath, "--login"], {
+  env: { ...process.env, SKEVO_POSTINSTALL: "1" },
+  stdio: "inherit",
+});
+
+await new Promise((resolve) => {
+  let settled = false;
+  const finish = (code) => {
+    if (settled) return;
+    settled = true;
+    if (code !== 0) process.exitCode = code ?? 1;
+    resolve();
+  };
+  child.once("error", (error) => {
+    process.stderr.write(`[skevo-mcp] Could not start sign-in: ${error.message}\n`);
+    finish(1);
+  });
+  child.once("close", finish);
+});

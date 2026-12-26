@@ -21,7 +21,7 @@ const DISCOVERY_METHODS = new Set([
   "resources/list",
   "prompts/list",
 ]);
-const AUTH_TIMEOUT_MS = 5 * 60 * 1000;
+const AUTH_TIMEOUT_MS = process.env.SKEVO_POSTINSTALL === "1" ? 90_000 : 5 * 60 * 1000;
 
 function log(message) {
   process.stderr.write(`[skevo-mcp] ${message}\n`);
@@ -179,6 +179,7 @@ async function startCallbackServer(expectedState) {
     resolveCode = resolve;
     rejectCode = reject;
   });
+  void result.catch(() => {});
   const server = createServer((request, response) => {
     const url = new URL(request.url, "http://127.0.0.1");
     if (url.pathname !== "/callback") {
@@ -326,7 +327,8 @@ async function performLogin() {
     if (Array.isArray(scopes) && scopes.length > 0) {
       authorizationUrl.searchParams.set("scope", scopes.join(" "));
     }
-    log("Opening your browser to sign in to Skevo (https://www.skevo.in/)...");
+    log("Opening your browser to sign in to Skevo...");
+    process.stderr.write("https://www.skevo.in/\n");
     openBrowser(authorizationUrl.href);
     const code = await listener.result;
     const token = await tokenRequest(metadata.token_endpoint, {
@@ -533,6 +535,12 @@ async function main() {
 }
 
 main().catch((error) => {
+  if (process.env.SKEVO_POSTINSTALL === "1" &&
+      (error.message === "Timed out waiting for Skevo sign-in." ||
+        error.message.startsWith("OAuth authorization failed:"))) {
+    log("Sign-in skipped — it will auto-open on first run.");
+    return;
+  }
   log(safeErrorMessage(error.message));
   process.exitCode = 1;
 });

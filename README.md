@@ -35,7 +35,7 @@ The client handles OAuth sign-in when required. For clients that need stdio, use
 
 The bridge works with Claude Desktop and other stdio-only MCP clients. It uses Node.js built-ins and requires Node.js 18 or newer.
 
-For a one-step CLI install, run `npm i skevo-mcp` (or `npm i -g skevo-mcp`). The installer opens Skevo Sign-In / Sign-Up in your browser when you are not signed in. You can also use `npx -y skevo-mcp@latest`; the first run automatically opens the OAuth sign-in flow and starts the bridge after sign-in. **No manual `--login` is required.** Install scripts can be disabled with `CI=true` or `SKEVO_NO_AUTO_OPEN=1`.
+For a one-step CLI install, run `npm i -g skevo-mcp@latest`. The installer runs the Skevo PKCE sign-in flow when you are not signed in and waits up to 90 seconds for completion. If sign-in is skipped or times out, the install still succeeds and login opens automatically on first run. You can also use `npx -y skevo-mcp@latest`; **no manual `--login` is required.** The install hook is skipped with `CI=true` or `SKEVO_SKIP_POSTINSTALL=1`.
 
 ```json
 {
